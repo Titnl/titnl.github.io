@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的小说站</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #222222;
+            --link: #2563eb;
+            --border: #e5e7eb;
+        }
+        .dark {
+            --bg: #1a1a1a;
+            --text: #dddddd;
+            --link: #60a5fa;
+            --border: #333333;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: "Microsoft Yahei", system-ui, sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+        button {
+            border: 1px solid var(--border);
+            background: transparent;
+            color: inherit;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .control-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .book-item {
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+        .chapter-list {
+            display: none;
+            margin-top: 12px;
+            border-top: 1px dashed var(--border);
+            padding-top: 12px;
+        }
+        .chapter-item {
+            padding: 6px 0;
+        }
+        a {
+            color: var(--link);
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .reader {
+            display: none;
+        }
+        .article-content {
+            line-height: 1.8;
+            text-indent: 2em;
+        }
+        .nav-btn {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="site-title">我的小说书架</h1>
+            <button id="toggle-dark">深色/浅色</button>
+        </div>
+        <div class="control-bar">
+            <button id="font-plus">字号+</button>
+            <button id="font-minus">字号-</button>
+            <button id="line-plus">行距+</button>
+            <button id="line-minus">行距-</button>
+            <button id="back-shelf" style="display:none;">返回书架</button>
+        </div>
+
+        <!-- 书架区域 -->
+        <div id="shelf">
+            <div class="book-item">
+                <h3>松山美食</h3>
+                <p>一部乡村教育图谱</p>
+                <button class="toggle-chapter">展开目录</button>
+                <div class="chapter-list">
+                    <div class="chapter-item"><a href="#" data-book="book1" data-chapter="1">第一章</a></div>
+                    <div class="chapter-item"><a href="#" data-book="book1" data-chapter="2">第二章</a></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 阅读区域 -->
+        <div class="reader" id="reader">
+            <h2 id="chapter-title"></h2>
+            <div class="article-content" id="chapter-content"></div>
+            <div class="nav-btn">
+                <button id="prev-chapter">上一章</button>
+                <button id="next-chapter">下一章</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// 小说数据，在这里新增、修改小说和章节
+const BOOK_DATA = {
+    book1: {
+        name: "第一本小说",
+        chapters: {
+            1: {
+                title: "第一章",
+                content: `
+                    <p>褐顶山市板石县松山镇有一座松山。初秋的松山，暑气还没退净，早晚已经有些凉了。八月三十日，开学报名的第一天，坐落在松山脚下的松山小学，彩旗飘扬，标语醒目，环境整洁。
+彩旗是从教学楼二楼走廊铁扶手拉到楼前的花坛的，每隔一小段距离就拉了一条，远看像一道流动的彩色瀑布。标语是用红纸写的，贴在一楼的教室外墙上，红纸边角让露水泡得微微卷起来。学校花坛进行了修剪，校园四周杂草已经处理干净了，环境十分整洁。教学楼前对着楼梯的那棵老杏树，果子早下完了，浓浓的绿叶中夹杂着不少的黄叶，风一过，偶尔落下几片，落在刚扫净的水泥地上，在微风的吹拂下，像蹒跚学步的稚童，迈着不稳的碎步子，向教室那边挪去，像是也急着要报名入学似的。
+老杏树下的石桌上，摆放着一个导向牌。上面写清了报名的有关事项，并指出了各年级负责报名的教师和所在位置。家长带着孩子们循着导向牌，向各个教室走去。
+三年级的蔡杏茹老师正坐在教室讲台前，忙碌地应对着前来报名的家长和孩子们。她一边大声嚷嚷着请家长朋友们排好队，一边快速地开票、登记着，还时不时地抬头看看走近来的孩子和家长们，用阴晴不定的眼光不厌其烦地询问着跟暑假学习相关的各种问题。有时候像好久不见的老朋友，语气中满是欢呼雀跃；有时候像前世的小冤家，幽怨的眼神带着些许的怒气。
+“佳明爸爸，佳明怎么没来？是没写完作业吗？你检没检查过？”
+“范冲，不要冲过来冲过去！好好排队去！”
+“桂花，又写了好多日记吧？”“桂花奶奶，桂花妈出去打工了吧？”
+“子凡，作业检查了没有？”“子凡妈妈，小凡是不是天天玩手机呀？”
+……
+报名不收学费，收的是教辅、作业本和保险，得开两张票。票本是王秀林从辅导区领回来的，一本二十五份，写错一张要拿回去换，所以蔡杏茹落笔前总要把名字再问一遍。村里老辈人还叫她“杏茹丫头”，说她爹当年是照着院里那棵杏树起的名。她应一声，笔没停。
+好不容易，范冲跟着小叔来到了蔡老师跟前。
+“蔡老师好，我是范冲他小叔。这小子……”
+“噢……请稍等，”蔡老师抬起头来，是张生面孔，也是张帅面孔。她手哆嗦了一下，不停地把笔帽按上，又拔下来，“不好意思，我笔呢，怎么不见了……”
+“在你手上呢，老师。”范冲的小叔轻声地说。
+“噢，这该死的笔，害我到处找。”蔡老师糊里糊涂地起身转了几转。慌乱中，又把本子扫落到了地上。
+“来，喝口水，歇会吧。”小叔微笑着，从旁边拿起老师的杯子递了过去。
+“蔡老师，喝口水，歇会吧。”坐在身边负责收代收费和发书的高小娟看了看小叔，又看了看接过杯子的蔡老师，诡秘地拿着腔笑着说。
+蔡老师不敢接茬，心里默默想着，“等会收拾你。”锐利的眼神从高老师的身上掠过，然后像想起什么似的，快速捡起掉落的本子，问小叔，“你刚才说这小子什么来着？”
+“这小子……哦，这小子暑假作业说是弄丢了。”
+“丢了？怎么会丢？”
+“在家我也帮着找了，不过真没找到。”
+“再找找吧，也许在哪个地方藏着。”蔡老师看看小叔，然后指着范冲，“你过来，跟我说说怎么回事？”
+“老师，小叔，我尿急，我上厕所先。”说完，一溜烟跑得没影了。
+“你……”，蔡老师气不打一处来，眼睛盯了范冲跑去的方向一会，回头看看小叔，火一下子就灭了，语气顿时温柔了起来，“请你多管管你侄子吧，他很有潜力的，就是不正经学习。”
+“好的，蔡老师，那我缴费去了？”
+“嗯，好吧。”蔡老师又看了一眼，才低头继续开票。
+范冲的小叔范明坤走出三年级教室后，到厕所没找到范冲。他来到了隔壁班找同村的伙伴范大海问问情况——说是隔壁，其实中间还隔着个楼梯。范大海带着妻子汤小梅和儿子范中山正等着报名，范冲不知道从哪钻出来，冲到了小叔面前。
+“你这小鬼，到厕所找不到你，原来你跑这来了。”
+讲台边，符强老师一边开票一边登记，忙得不亦乐乎。身边的王秀林则一直低着头，默默地收钱，发书。
+正在排队的范大海对范明坤说：“你等会哈，我报完名就跟你一起回去。”
+“好的，你先忙。我到教室外等。”说着拉起范冲就朝教室外走去。范中山也跟着范冲跑了出去。
+轮到范大海时，他抽出两根烟，夹在手指间递给面前的符强一根，又把剩下的一根递向王秀林。嘴里喊着：“王老师，您还记得我不？”
+王秀林抬起头，顿了顿，试探地问：“你是……范大海吧？”
+“是呢。谢谢王老师还记得我。那是我老婆汤小梅。”
+听到“汤小梅”三个字，王秀林脑子一激灵，朝着范大海伸手的方向望去，教室的角落里，熟悉的名字所对应的却不是熟悉的身影了——汤小梅明显胖了很多。汤小梅只看了眼王秀林，便迅速地低下了头，躲开了王秀林的直视。王秀林也收回了目光，有点不自在地张望着。看到范大海递着的烟，王秀林推辞了几下便接了过来，顺手放在了桌子边上。嘴里念叨着：“你们的孩子……都这么大了。”
+“是啊，时间过得真快呢。”范大海掏出打火机，打着火要给王秀林点烟。
+王秀林看看教室里没学生了，忙拿起桌上的烟放在嘴边，向范大海伸过来点着的打火机凑过去。
+“老师，您拿的是粉笔。”范大海带着笑意说。
+“哦哦，不好意思。”王秀林也感觉到了。
+原来他开始报名前就在黑板上写上开学寄语：“少年归来，不负韶华”，来欢迎同学们归来。随后把粉笔放在了桌子上，没及时拿开。正巧与刚放下的烟放到一处了，没注意到。一送到嘴边，王秀林自己也感觉到拿错了，连忙换了过来。可嘴巴上还是粘上了粉笔灰。
+一旁的符强笑得合不拢嘴，王秀林用手擦了擦灰，尴尬地低下了头。汤小梅看了一眼王秀林，就默默走出了教室。看到老婆离开了视线，范大海匆匆报完名，扔下一句“范中山就拜托两位老师多费心啦”，急急忙忙找老婆去了。
+当所有家长和学生都离开教室后，午饭时间也到了。食堂的阿姨站在教学楼前的老杏树下，用手拢在嘴边大声叫喊着：“吃饭喽！”
+蔡杏茹整理好报名的材料，站起来伸了个懒腰，惬意地对身边的高小娟说：“终于忙完了，吃饭去哟。”
+高小娟也起身说：“是呢，蔡老师，吃口饭，歇会吧。”
+看着高老师那狡黠的眼神，蔡杏茹就知道她又在拿范冲的小叔来揶揄她。她伸手虚虚地朝高小娟腰间比了一下。
+高小娟早有防备，身子一缩便躲过了蔡杏茹的手，边跑边笑着说：“歇会呗，歇会呗……”
+“坏东西，有种你别跑，看我不挠死你！”蔡杏茹拿起报名材料也笑着追了过去。
+刚追出教室门，猛见着一个黑影过来，蔡杏茹连忙一个原地转身，才堪堪煞住身形，手里装着报名材料的袋子险些掉在地上。她立定在教室门口，才看清是隔壁班的王秀林老师。蔡杏茹拍拍胸口，又退了半步，靠着墙才扶稳了袋子！
+王秀林也被吓了一跳，本能地躲到走廊的外边，边走边回头看着正在拍胸口的蔡杏茹说：“蔡老师，吃饭哦。”
+“吃饭，吃饭。”蔡杏茹应声跟在王秀林身后，朝食堂走去。
+食堂在教学楼后面。连着食堂的，是一间杂物间，因为需要，隔成了两间宿舍，外镇的王秀林和市里的刘莉在这里居住。杂物就堆放在屋外的棚子里。
+松山小学一共有十一位老师，平时大家围着一个大桌子吃饭，虽然有点挤，但氛围还是很好的。蔡杏茹走到食堂的时候，高小娟已经帮她打好了饭，两人坐一条板凳。很快，今天到校的人都坐好了，比往日里宽松。大家边吃边聊，一起说着最近的新闻，也谈起了学校的事，也有家长里短操闲心的瞎聊的，王秀林则是一言不发地自顾自埋头吃饭。
+坐在他斜对面的符强清了清嗓子说：“我来跟大家说个本校的新闻吧，关于我们王老师的哦。”说罢，看了看王秀林的反应，见王秀林先是摇了摇头，又微微地笑了起来，依然没说话，自顾自地吃着。得到王秀林的默许，符强便娓娓地讲了起来。
+听完他讲的故事，大家哈哈大笑起来。符强还得意地夹起一根豆角递到王秀林跟前说：“来，王老师，抽根豆角呗。”
+高小娟想起蔡杏茹的事，也拿起汤勺舀了一勺汤递给杏茹说：“来，喝口汤，歇会呗。”
+大家以为高小娟是学符强的动作，笑得更欢了。蔡杏茹把汤勺往高小娟碗里一搁：“你自己喝。”小娟一龇牙，也只好默默笑着把汤接了回去。
+吃完饭，有到村集市逛逛去的，也有家在附近回家休息的，其他老师陆续向办公室走去。松山小学的教师办公室是一间教室改成的，在上二楼的楼梯左边。整栋教学楼有三层，每层四间教室，楼梯在整栋楼的中间。一层是一到四年级，二层是五六年级、老师办公室和做了隔断的教务处与会客室。三层是功能室。教师的办公室只有二楼的这一间，所有老师都在这一个办公室办公。老师的办公桌是六个一组的，摆在教室的中间，两头是柜子，边上是公用电脑和广播系统。整个办公室满满的，略显拥挤。这既是老师的办公室，也是老师的休息室。平常老师都是趴着午睡的。大多时候也就是打个盹，甚至全程办公。
+蔡杏茹和高小娟办公桌紧挨着，蔡杏茹靠墙，高小娟在中间，外边是上学年六年级的陈老师，今天没来，位子空着。小娟把椅子凑到杏茹身边，挨着杏茹说起了悄悄话。当然，话题很明显是延续上午的故事的。小娟又端起杯子递给杏茹说：“来，喝杯水，歇会呗。”笑声中透着邪气。
+杏茹也不甘示弱，拿起桌上的一朵旧纸花，插到小娟的发间，笑着说：“小娟老师，鲜花和你最配了。”
+这自然是小娟身上的故事。一下子，小娟便想起了上半年。当时的画面从脑海一闪而过。想起这事，嘴角不由得扬起了一抹得意的神色。
+那是春季开学不久的时候，一名学生被叫家长，学生的妈妈正好有事不能来，于是学生的小舅便被拉来代替家长。小舅是个单身汉，正准备出外打工，因着这次遇见，不知怎么就打消了打工的念头，决定要把小娟追到手。加了小娟老师的微信后，便天天找“事”请教小娟老师。“三八”妇女节的时候，小舅捧着一束花，向小娟老师表白。小娟连忙说：“我结婚了啊！孩子都会叫妈妈啦！”小舅一愣，抓了抓头，说：“哦，那我也喜欢你！”说着就把花塞到小娟老师的手上，笑着说：“小娟老师，鲜花和你最配了。”说完就逃也似的跑掉了。
+还没等小娟回忆完，杏茹的话就到了：“哎，你说范冲那个小叔是干什么的呢？”
+“是个大学生吧？看着跟你挺般配的呢？”小娟眯起眼睛说，“欸，是不是有想法了？”
+“去你的，你个坏家伙，饱汉子不知饿汉子饥。我失恋了，呜呜~”
+“哟哟哟，小乖乖，爱你哟，莫哭啦。”说着，高小娟屈起手指在桌面上敲了两下。
+两个人又闹了会，才趴着眯了起来。蔡杏茹趴下前，把报名册最后一页折了个角。范梦茹、许倩，两个名字后头都空着。
+</p>
+                    <p>一段文字一个 p 标签，分段好看。</p>
+                `
+            },
+            2: {
+                title: "第二章",
+                content: `
+                    <p>第二章的内容写在这里。</p>
+                `
+            }
+        }
+    }
+};
+
+let state = {
+    bookId: null,
+    chapterId: null,
+    fontSize: 18,
+    lineHeight: 1.8
+};
+
+const shelfEl = document.getElementById("shelf");
+const readerEl = document.getElementById("reader");
+const chapterTitleEl = document.getElementById("chapter-title");
+const chapterContentEl = document.getElementById("chapter-content");
+const backShelfBtn = document.getElementById("back-shelf");
+
+// 深色模式
+document.getElementById("toggle-dark").onclick = () => {
+    document.body.classList.toggle("dark");
+};
+
+// 字号、行距
+document.getElementById("font-plus").onclick = () => {
+    state.fontSize += 1;
+    applyStyle();
+};
+document.getElementById("font-minus").onclick = () => {
+    state.fontSize = Math.max(14, state.fontSize - 1);
+    applyStyle();
+};
+document.getElementById("line-plus").onclick = () => {
+    state.lineHeight += 0.1;
+    applyStyle();
+};
+document.getElementById("line-minus").onclick = () => {
+    state.lineHeight = Math.max(1.4, state.lineHeight - 0.1);
+    applyStyle();
+};
+
+function applyStyle() {
+    chapterContentEl.style.fontSize = state.fontSize + "px";
+    chapterContentEl.style.lineHeight = state.lineHeight;
+}
+
+// 展开/收起目录
+document.querySelectorAll(".toggle-chapter").forEach(btn => {
+    btn.onclick = () => {
+        const list = btn.nextElementSibling;
+        list.style.display = list.style.display === "block" ? "none" : "block";
+    }
+})
+
+// 点击章节进入阅读
+document.querySelectorAll(".chapter-item a").forEach(a => {
+    a.onclick = (e) => {
+        e.preventDefault();
+        const book = a.dataset.book;
+        const ch = Number(a.dataset.chapter);
+        openChapter(book, ch);
+    }
+})
+
+function openChapter(bookId, chapterId) {
+    const book = BOOK_DATA[bookId];
+    if (!book || !book.chapters[chapterId]) return;
+    state.bookId = bookId;
+    state.chapterId = chapterId;
+
+    shelfEl.style.display = "none";
+    readerEl.style.display = "block";
+    backShelfBtn.style.display = "inline-block";
+
+    chapterTitleEl.innerText = book.chapters[chapterId].title;
+    chapterContentEl.innerHTML = book.chapters[chapterId].content;
+    applyStyle();
+}
+
+backShelfBtn.onclick = () => {
+    shelfEl.style.display = "block";
+    readerEl.style.display = "none";
+    backShelfBtn.style.display = "none";
+};
+
+// 上一章、下一章
+document.getElementById("prev-chapter").onclick = () => {
+    const ch = state.chapterId - 1;
+    openChapter(state.bookId, ch);
+};
+document.getElementById("next-chapter").onclick = () => {
+    const ch = state.chapterId + 1;
+    openChapter(state.bookId, ch);
+};
+</script>
+</body>
+</html>
